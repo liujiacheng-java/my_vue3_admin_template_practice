@@ -8,13 +8,14 @@
         <!-- 3. 任务文字 -->
         <span v-if="!showInput" @dblclick="changeShowInput" class="task-text" :class="{ 'done': item.done }">{{
             item.title }}</span>
-        <input v-else @blur="addTitle" ref="inputRef" />
+        <input v-else v-model="editValue" @blur="addTitle" @keyup.esc="quitEdit" @keyup.enter="addTitle"
+            ref="inputRef" />
         <button class="delete-btn" @click="emit('delete:item', item)">删除</button>
     </div>
 </template>
 
 <script setup lang='ts'>
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 const emit = defineEmits(['delete:item', 'update:item', 'add:item', 'modify:item'])
 // 每个组件实例只接收一条数据
 interface Todo {
@@ -26,6 +27,8 @@ interface Todo {
 const inputRef = ref<HTMLInputElement>()
 const showInput = ref(false)
 const props = defineProps<{ item: Todo }>()
+// 编辑中的临时值，与 props.item.title 解耦
+const editValue = ref('')
 
 // // 当点击复选框时，改变该条数据的状态
 // const toggleStatus = (item: Todo) => {
@@ -34,24 +37,34 @@ const props = defineProps<{ item: Todo }>()
 //     props.item.done = !props.item.done
 // }
 // 切换显示状态
-const changeShowInput = () => {
+const changeShowInput = async () => {
     // 已完成的任务不能编辑
     if (props.item.done) {
         return
     }
+    // 进入编辑态时，把原始值拷贝到临时变量
+    editValue.value = props.item.title
     showInput.value = true
+    // 点击确保输入框有焦点
+    await nextTick()
+    inputRef.value?.focus()
 }
 // 添加待办事项
 const addTitle = () => {
-    //判断输入框是否为空
-    if (props.item.title.trim() === '') {
+    // 判断输入框是否为空
+    if (editValue.value.trim() === '') {
         return
     }
-    // console.log(inputRef.value?.value);
-
-    emit('modify:item', inputRef.value?.value, props.item)
+    emit('modify:item', editValue.value, props.item)
     showInput.value = false
 }
+// 退出编辑态，注意：这个时候会触发 blur 事件
+const quitEdit = () => {
+    showInput.value = false
+    editValue.value = ''
+    // 退出编辑态时，把临时值清空
+}
+
 </script>
 
 <style scoped>
