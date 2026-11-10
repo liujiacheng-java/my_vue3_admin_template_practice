@@ -7,6 +7,16 @@ import UserAvatar from '@/page/user/UserAvatar.vue'
 import UserPassword from '@/page/user/UserPassword.vue'
 export const routes: RouteRecordRaw[] = [
   {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/page/login/UserLogin.vue'),
+    meta: {
+      hidden: true,
+      title: '登录',
+      icon: 'Login'
+    }
+  },
+  {
     path: '/',
     name: 'Layout',
     component: Layout,
