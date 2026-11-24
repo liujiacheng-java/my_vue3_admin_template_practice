@@ -20,7 +20,7 @@
         ></el-input>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" @click="submitForm">
+        <el-button :loading="loadingSubmit" type="primary" @click="submitForm">
           {{ isLogin ? '登录' : '注册' }}
         </el-button>
       </el-form-item>
@@ -33,9 +33,15 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { login, register } from '@/api/user'
+
+const route = useRoute()
+const router = useRouter()
+// 加载状态
+const loadingSubmit = ref(false)
 //登录or注册
 const isLogin = ref(true)
 const formRef = ref<FormInstance>()
@@ -96,6 +102,7 @@ const submitForm = async () => {
   if (isLogin.value) {
     // 登录逻辑
     try {
+      loadingSubmit.value = true
       // 业务层不用再判断 code —— 拦截器已经做完了：
       //   code !== 0 时拦截器弹 ElMessage + reject，这里会进入 catch
       //   code === 0 时拦截器 return res.data，这里直接拿到 { code, message, token }
@@ -107,21 +114,31 @@ const submitForm = async () => {
       if (token) {
         localStorage.setItem('token', token)
       }
-      ElMessage.success(isLogin.value ? '登录成功' : '注册成功')
-      // console.log('业务成功，拿到 token：', token)
+      ElMessage.success('登录成功')
+      loadingSubmit.value = false
+      // 优先跳回登录前访问的页面，否则跳首页
+      const redirect = route.query.redirect
+      router.push(typeof redirect === 'string' ? redirect : '/')
     } catch (e) {
       // 业务失败（code !== 0 被拦截器 reject）或 HTTP 层失败
       // 拦截器已经弹过 ElMessage.error 了，这里只需要兜底 console
       console.warn('请求失败：', e)
+      loadingSubmit.value = false
     }
   } else {
     // 注册逻辑
     try {
-      const res = await register(form)
-      console.log(res)
-      ElMessage.success('注册成功')
+      loadingSubmit.value = true
+      await register(form)
+      ElMessage.success('注册成功，请登录')
+      // 注册完切到登录模式，后端不返回 token，让用户再输一次密码登录
+      isLogin.value = true
+      form.username = ''
+      form.password = ''
+      form.repassword = ''
     } catch (e) {
       console.warn('请求失败：', e)
+      loadingSubmit.value = false
     }
   }
 }

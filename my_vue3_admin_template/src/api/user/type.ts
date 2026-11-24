@@ -19,3 +19,13 @@ export interface LoginResponse {
   token?: string
 }
 
+export interface UserInfoResponse {
+  code: number
+  message: string
+  data: {
+    username: string
+    nickname: string | null
+    user_pic: string | null
+  }
+}
+

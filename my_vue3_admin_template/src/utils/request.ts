@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
-const baseURL = 'https://big-event-vue-api-t.itheima.net/'
+// 读取 .env.development / .env.production 中的接口地址
+const baseURL = import.meta.env.VITE_BASE_URL
 const service = axios.create({
   baseURL,
   // 超时时间
@@ -28,14 +29,34 @@ service.interceptors.response.use(
 
     if (res.data.code !== 0) {
       ElMessage.error(res.data.message || '请求失败')
+      // 失败，返回错误信息给调用者
       return Promise.reject(res.data)
     } else {
       // 成功，返回数据给调用者
+      // console.log('111', res)
       return res.data
     }
   },
   (error) => {
-    ElMessage.error(error.response.data.message || '请求失败')
+    // HTTP 状态码处理
+    if (error.response) {
+      const { status, data } = error.response
+      // 401：token 失效或未登录
+      if (status === 401) {
+        ElMessage.error(data?.message || '登录已过期，请重新登录')
+        // 清掉失效 token，强制跳登录页
+        localStorage.removeItem('token')
+        // 用 router 跳（动态 import 避免循环依赖）
+        import('@/router').then(({ router }) => {
+          router.push('/login')
+        })
+      } else {
+        ElMessage.error(data?.message || '请求失败')
+      }
+    } else {
+      // 网络错误（断网、超时）
+      ElMessage.error(error.message || '网络异常')
+    }
     return Promise.reject(error)
   }
 )

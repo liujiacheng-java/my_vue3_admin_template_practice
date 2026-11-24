@@ -4,7 +4,7 @@
 
     <template v-for="item in menuList" :key="item.path">
       <!-- 没有孩子 -->
-      <template v-if="!item.children">
+      <template v-if="!item.children && !item.meta?.hidden">
         <el-menu-item :index="item.path">
           <el-icon>
             <component :is="item.meta?.icon || ''" />
@@ -13,7 +13,7 @@
         </el-menu-item>
       </template>
       <!-- 有一个孩子 -->
-      <template v-else-if="item.children.length === 1">
+      <template v-else-if="item?.children?.length === 1 && !item.meta?.hidden">
         <el-menu-item :index="item?.children[0]?.path">
           <el-icon>
             <component :is="item?.children[0]?.meta?.icon || ''" />
@@ -26,13 +26,13 @@
         <el-sub-menu :index="item.path" v-if="!item.meta?.hidden">
           <template #title>
             <el-icon>
-              <component :is="item?.children[0]?.meta?.icon || ''" />
+              <component :is="item.meta?.icon || ''" />
             </el-icon>
             <span v-if="!settingStore.isCollapse">{{
               item.meta?.title || ''
             }}</span>
           </template>
-          <Menu :menuList="item.children" />
+          <Menu :menuList="item?.children || []" />
         </el-sub-menu>
       </template>
     </template>

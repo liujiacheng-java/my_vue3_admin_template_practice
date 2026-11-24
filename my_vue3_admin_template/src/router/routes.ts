@@ -92,15 +92,6 @@ export const routes: RouteRecordRaw[] = [
       }
     ]
   },
-  // {
-  //   path: '/user/avatar',
-  //   name: 'UserAvatar',
-  //   component: UserAvatar,
-  //   meta: {
-  //     title: '用户头像',
-  //     icon: 'Avatar'
-  //   }
-  // },
   {
     path: '/:pathMatch(.*)*',
     redirect: '/'

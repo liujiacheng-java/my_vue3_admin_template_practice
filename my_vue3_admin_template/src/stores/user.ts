@@ -1,13 +1,29 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-// 组合式API
-export const useUserStore = defineStore('user', () => {
-  const avatar = ref<string>(
-    'C:\Users\admin\Desktop\前端资料\硅谷甄选\硅谷甄选\代码\vue3_admin_template\my_vue3_admin_template\my_vue3_admin_template\public\favicon.ico'
-  )
-  const username = ref<string>('刘家成')
-  return {
-    avatar,
-    username
-  }
-})
+import { getUser } from '@/api/user'
+
+export const useUserStore = defineStore(
+  'user',
+  () => {
+    const avatar = ref('/favicon.ico')
+    const username = ref('')
+
+    // 拉取用户信息
+    const getUserInfo = async () => {
+      const res = await getUser()
+      avatar.value = res.data.user_pic || '/favicon.ico'
+      username.value = res.data.username
+    }
+
+    // 退出登录时清空用户信息
+    const resetUserInfo = () => {
+      avatar.value = '/favicon.ico'
+      username.value = ''
+    }
+
+    return { avatar, username, getUserInfo, resetUserInfo }
+  },
+  {
+    persist: true,
+  },
+)
