@@ -1,10 +1,12 @@
 import router from '@/router'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
-
+import { useUserStore } from '@/stores/user'
+import { ElMessage } from 'element-plus'
 NProgress.configure({ showSpinner: false })
 
-router.beforeEach((to, _from, next) => {
+router.beforeEach(async (to, _from, next) => {
+  const userStore = useUserStore()
   NProgress.start()
   const token = localStorage.getItem('token')
 
@@ -13,7 +15,33 @@ router.beforeEach((to, _from, next) => {
     if (to.path === '/login') {
       next({ path: '/' })
     } else {
-      next()
+      try {
+        if (!userStore.hasLoadedRoutes) {
+          await userStore.loadRoutes()
+
+          // 1. 一条条注册进 router
+          userStore.menuRoutes.forEach((route) => {
+            router.addRoute(route)
+          })
+
+          // 2. 404 必须最后注册
+          router.addRoute({
+            path: '/:pathMatch(.*)*',
+            redirect: '/'
+          })
+
+          // 3. 重新匹配当前地址
+          next({ ...to, replace: true })
+          return
+        }
+
+        next()
+      } catch (error) {
+        next({ path: '/login', query: { redirect: to.fullPath } })
+        ElMessage.error((error as Error).message || '加载菜单失败')
+        userStore.resetUserInfo()
+        localStorage.removeItem('token')
+      }
     }
   } else {
     // 未登录：登录页直接放行，其余带 redirect 回登录页

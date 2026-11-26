@@ -14,7 +14,7 @@
         mode="vertical"
         :collapse="settingStore.isCollapse"
       >
-        <Menu :menuList="menuList" />
+        <Menu :menuList="menuRoutes" />
       </el-menu>
     </div>
     <div class="layout-tabbar">
@@ -31,23 +31,24 @@ import { onMounted, ref } from 'vue'
 import Logo from './logo/index.vue'
 import Menu from './menu/index.vue'
 import Tabbar from './tabbar/index.vue'
-import { routes } from '@/router/routes'
 import { useSettingStore } from '@/stores/setting'
 import { useUserStore } from '@/stores/user'
+import type { RouteRecordRaw } from 'vue-router'
+import { storeToRefs } from 'pinia'
 
-const settingStore = useSettingStore()
 const userStore = useUserStore()
-const menuList = ref(routes)
+const { menuRoutes } = storeToRefs(userStore)
+const settingStore = useSettingStore()
 
-// 登录后进入布局时获取一次用户信息，内部切换路由不会重复请求
-onMounted(async () => {
-  try {
-    await userStore.getUserInfo()
-  } catch (e) {
-    // 请求拦截器已经提示错误，这里避免产生未处理的 Promise 异常
-    console.warn('获取用户信息失败：', e)
-  }
-})
+// // 登录后进入布局时获取一次用户信息，内部切换路由不会重复请求
+// onMounted(async () => {
+//   try {
+//     await userStore.getUserInfo()
+//   } catch (e) {
+//     // 请求拦截器已经提示错误，这里避免产生未处理的 Promise 异常
+//     console.warn('获取用户信息失败：', e)
+//   }
+// })
 </script>
 
 <style lang="scss" scoped>

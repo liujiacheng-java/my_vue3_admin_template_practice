@@ -25,7 +25,7 @@
       <!-- 头像 -->
       <el-dropdown trigger="click">
         <!-- 默认插槽：点击区域 -->
-        <el-avatar :src="avatar" size="medium" />
+        <el-avatar :src="avatar"/>
 
         <!-- 名为 dropdown 的插槽：弹出的菜单 -->
         <template #dropdown>
