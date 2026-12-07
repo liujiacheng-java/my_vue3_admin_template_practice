@@ -93,6 +93,9 @@ export const constantRoutes: RouteRecordRaw[] = [
   //   redirect: '/'
   // }
 ]
+
+export const routes = constantRoutes
+
 let menuList= {}
 export const getMenuRoutes = async () => {
   // store 必须在 pinia 安装之后才能使用，所以放在函数内部懒加载
