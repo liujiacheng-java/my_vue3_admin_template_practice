@@ -27,17 +27,17 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import Logo from './logo/index.vue'
 import Menu from './menu/index.vue'
 import Tabbar from './tabbar/index.vue'
-import { routes } from '@/router/routes'
 import { useSettingStore } from '@/stores/setting'
 import { useUserStore } from '@/stores/user'
 
 const settingStore = useSettingStore()
 const userStore = useUserStore()
-const menuList = ref(routes)
+// 菜单数据来自权限路由接口，路由守卫里加载完成后这里响应式更新
+const menuList = computed(() => userStore.menuRoutes)
 
 // 登录后进入布局时获取一次用户信息，内部切换路由不会重复请求
 onMounted(async () => {
