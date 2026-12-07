@@ -34,7 +34,7 @@ export const useUserStore = defineStore(
     }
     // 拉取菜单路由
     const loadRoutes = async () => {
-      if (!username.value) await getUserInfo()
+      if (!username.value || roles.value.length === 0) await getUserInfo()
       const res = await getMenuList(username.value)
       const result = generateRoutes(res)
       menuRoutes.value = result

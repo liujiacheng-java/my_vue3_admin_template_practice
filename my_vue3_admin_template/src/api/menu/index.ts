@@ -83,7 +83,38 @@ const createMenuRoutes = (username: string): MenuRoute[] => {
         icon: 'User'
       },
       children: userChildren
-    }
+    },
+    ...(isAdmin
+      ? [
+          {
+            path: '/acl',
+            name: 'Acl',
+            component: 'Layout',
+            redirect: '/acl/user',
+            meta: { title: '权限管理', icon: 'Lock' },
+            children: [
+              {
+                path: '/acl/user',
+                name: 'AclUser',
+                component: 'acl/user/index',
+                meta: { title: '用户管理' }
+              },
+              {
+                path: '/acl/role',
+                name: 'AclRole',
+                component: 'acl/role/index',
+                meta: { title: '角色管理' }
+              },
+              {
+                path: '/acl/permission',
+                name: 'AclPermission',
+                component: 'acl/permission/index',
+                meta: { title: '菜单管理' }
+              }
+            ]
+          }
+        ]
+      : [])
   ]
 }
 
