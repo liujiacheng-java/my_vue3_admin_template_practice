@@ -6,9 +6,7 @@
       <el-input v-model="searchText" placeholder="请输入分类名称" clearable />
       <el-button type="primary" @click="handleSearch">搜索</el-button>
     </div>
-    <el-button v-permission="['admin']" type="primary" @click="handleAddClick"
-      >添加分类</el-button
-    >
+    <el-button type="primary" @click="handleAddClick">添加分类</el-button>
   </div>
   <el-table :data="pageList" border style="width: 100%" v-loading="loading">
     <template #empty>
@@ -19,11 +17,7 @@
     <el-table-column prop="cate_alias" label="分类别名"></el-table-column>
     <el-table-column fixed="right" label="操作" min-width="120">
       <template #default="{ row }">
-        <el-button
-          v-permission="['admin']"
-          type="primary"
-          size="small"
-          @click="handleEditClick(row.id)"
+        <el-button type="primary" size="small" @click="handleEditClick(row.id)"
           >Edit</el-button
         >
         <el-popconfirm
@@ -32,12 +26,7 @@
           @confirm="handleDeleteClick(row.id)"
         >
           <template #reference>
-            <el-button
-              v-permission="['admin']"
-              type="danger"
-              size="small"
-              icon="Delete"
-            >
+            <el-button type="danger" size="small" icon="Delete">
               删除
             </el-button>
           </template>
@@ -99,7 +88,6 @@ import {
   updateCategory,
   deleteCategory
 } from '@/api/article'
-
 import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
 import type { CategoryItem } from '@/api/article/type'

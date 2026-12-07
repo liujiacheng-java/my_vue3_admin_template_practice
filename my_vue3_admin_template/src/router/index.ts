@@ -1,9 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { constantRoutes } from './routes'
+import { routes } from './routes'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: constantRoutes
+  routes: routes
 })
 export { router }
 export default router
